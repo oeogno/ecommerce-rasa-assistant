@@ -1,0 +1,8 @@
+flows:
+  query_order:
+    description: 查询订单状态、订单详情、是否发货
+    name: 查询订单
+    steps:
+      - collect: order_id
+        description: 订单号，通常是 10-20 位数字
+      - action: action_query_order_status

@@ -1,0 +1,17 @@
+recipe: default.v1
+assistant_id: ecommerce_assistant
+language: zh
+
+pipeline:
+  - name: SearchReadyLLMCommandGenerator
+    llm:
+      model_group: deepseek
+    flow_retrieval:
+      active: true
+      embeddings:
+        model_group: bge
+      num_flows: 5
+      should_embed_slots: true
+
+policies:
+  - name: FlowPolicy

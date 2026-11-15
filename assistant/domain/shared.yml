@@ -1,0 +1,11 @@
+version: "3.1"
+
+responses:
+  utter_ask_continue_conversation:
+    - text: "还有什么可以帮你的吗？"
+
+slots:
+  order_id:
+    type: text
+    mappings:
+      - type: from_llm

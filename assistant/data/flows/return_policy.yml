@@ -1,0 +1,6 @@
+flows:
+  return_policy:
+    description: 咨询退换货政策、退款规则、七天无理由退货
+    name: 退换货政策
+    steps:
+      - action: action_search_knowledge

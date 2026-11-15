@@ -1,0 +1,42 @@
+# Secrets
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-*/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Rasa
+assistant/models/
+assistant/.rasa/
+assistant/cache/
+data/rasa_tracker.db
+
+# Databases / runtime data
+data/mysql/
+data/neo4j/
+*.log
+*.pid
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Fine-tuning artifacts
+finetune/output/
+finetune/adapter/
+finetune/merged/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
