@@ -5,7 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Iterable
 
-from neo4j import GraphDatabase
+from neo4j import GraphDatabase, Query
+from neo4j.exceptions import Neo4jError
 
 from .knowledge import KnowledgeChunk, KnowledgeDocument
 from .settings import Settings
@@ -542,3 +543,162 @@ class Neo4jStore:
             """,
             names=names,
         )
+
+    def explain_read_only(self, cypher: str) -> None:
+        """Ask Neo4j to parse and plan a query without executing it."""
+        with self._session() as session:
+            session.run(Query(f"EXPLAIN {cypher}", timeout=20)).consume()
+
+    def run_read_only(self, cypher: str) -> list[dict[str, Any]]:
+        """Execute an already validated query inside a read transaction."""
+        def work(tx: Any) -> list[dict[str, Any]]:
+            # neo4j 6.x managed transactions accept the query as a string;
+            # Query(...) wrappers are only valid for session.run().
+            return [record.data() for record in tx.run(cypher)]
+
+        with self._session() as session:
+            return session.execute_read(work)
+
+    def entry_node_search(
+        self,
+        query: str,
+        entities: dict[str, list[str]],
+        embedding: list[float],
+        limit: int = 8,
+    ) -> list[dict[str, Any]]:
+        """Find candidate entry nodes by exact, vector, fulltext and graph expansion."""
+        candidates: dict[str, dict[str, Any]] = {}
+
+        def add(rows: Iterable[dict[str, Any]]) -> None:
+            for row in rows:
+                element_id = str(row.get("element_id") or "")
+                if not element_id:
+                    continue
+                current = candidates.get(element_id)
+                if current is None:
+                    candidates[element_id] = dict(row)
+                    continue
+                current["score"] = max(float(current.get("score") or 0), float(row.get("score") or 0))
+                sources = set(str(current.get("source") or "").split("+"))
+                sources.update(str(row.get("source") or "").split("+"))
+                current["source"] = "+".join(sorted(source for source in sources if source))
+
+        exact_queries = {
+            "order_no": (
+                "Order",
+                """
+                MATCH (n:Order)
+                WHERE n.order_no = $name
+                RETURN elementId(n) AS element_id, 'Order' AS label,
+                       n.order_no AS name,
+                       {order_no: n.order_no, status: n.status} AS properties,
+                       1.0 AS score, 'exact' AS source
+                """,
+            ),
+            "products": (
+                "Product",
+                """
+                MATCH (n:Product)
+                WHERE toLower(n.name) CONTAINS toLower($name)
+                   OR toLower(n.sku) = toLower($name)
+                   OR any(alias IN coalesce(n.aliases, [])
+                          WHERE toLower(alias) CONTAINS toLower($name))
+                RETURN elementId(n) AS element_id, 'Product' AS label,
+                       n.name AS name,
+                       {sku: n.sku, category: n.category, price: n.price,
+                        description: n.description} AS properties,
+                       1.0 AS score, 'exact' AS source
+                """,
+            ),
+            "categories": (
+                "Category",
+                """
+                MATCH (n:Category)
+                WHERE toLower(n.name) CONTAINS toLower($name)
+                RETURN elementId(n) AS element_id, 'Category' AS label,
+                       n.name AS name, {name: n.name} AS properties,
+                       1.0 AS score, 'exact' AS source
+                """,
+            ),
+            "policies": (
+                "Policy",
+                """
+                MATCH (n:Policy)
+                WHERE toLower(n.title) CONTAINS toLower($name)
+                   OR toLower(n.policy_id) = toLower($name)
+                RETURN elementId(n) AS element_id, 'Policy' AS label,
+                       n.title AS name,
+                       {policy_id: n.policy_id, category: n.category,
+                        summary: n.summary} AS properties,
+                       1.0 AS score, 'exact' AS source
+                """,
+            ),
+        }
+        for key, (_label, cypher) in exact_queries.items():
+            for name in entities.get(key) or []:
+                if name:
+                    add(self.run(cypher, name=name))
+
+        vector_rows = self.run(
+            """
+            CALL db.index.vector.queryNodes('knowledge_chunk_embedding', $limit, $embedding)
+            YIELD node, score
+            RETURN elementId(node) AS element_id, 'KnowledgeChunk' AS label,
+                   node.title + ' / ' + node.heading AS name,
+                   {chunk_id: node.chunk_id, title: node.title,
+                    heading: node.heading} AS properties,
+                   score, 'vector' AS source
+            """,
+            embedding=embedding,
+            limit=max(limit, 6),
+        )
+        add(vector_rows)
+
+        try:
+            fulltext_rows = self.run(
+                """
+                CALL db.index.fulltext.queryNodes(
+                    'knowledge_chunk_fulltext', $query, {limit: $limit}
+                ) YIELD node, score
+                RETURN elementId(node) AS element_id, 'KnowledgeChunk' AS label,
+                       node.title + ' / ' + node.heading AS name,
+                       {chunk_id: node.chunk_id, title: node.title,
+                        heading: node.heading} AS properties,
+                       score, 'fulltext' AS source
+                """,
+                query=query,
+                limit=max(limit, 6),
+            )
+            add(fulltext_rows)
+        except Neo4jError:
+            # Lucene-special user input should not disable vector/exact retrieval.
+            pass
+
+        chunk_ids = [
+            str(row.get("properties", {}).get("chunk_id"))
+            for row in candidates.values()
+            if row.get("label") == "KnowledgeChunk"
+            and row.get("properties", {}).get("chunk_id")
+        ]
+        if chunk_ids:
+            add(
+                self.run(
+                    """
+                    MATCH (c:KnowledgeChunk)-[:MENTIONS]->(n)
+                    WHERE c.chunk_id IN $chunk_ids
+                    RETURN DISTINCT elementId(n) AS element_id,
+                           labels(n)[0] AS label,
+                           coalesce(n.name, n.title, n.order_no, n.policy_id) AS name,
+                           {sku: n.sku, category: n.category, price: n.price,
+                            description: n.description} AS properties,
+                           0.75 AS score, 'graph' AS source
+                    LIMIT $limit
+                    """,
+                    chunk_ids=chunk_ids,
+                    limit=limit,
+                )
+            )
+
+        return sorted(
+            candidates.values(), key=lambda row: float(row.get("score") or 0), reverse=True
+        )[:limit]

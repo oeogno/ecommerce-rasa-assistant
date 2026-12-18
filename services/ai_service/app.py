@@ -9,14 +9,17 @@ from typing import Any, AsyncIterator
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 
+from services.graphrag.generative import GenerativeGraphRAGRetriever
 from services.graphrag.retriever import GraphRAGResult, GraphRAGRetriever
 from services.graphrag.store import Neo4jStore
 
 from .answers import fallback_answer
-from .llm import LLMError, OpenAICompatibleLLM, build_user_prompt
+from .llm import CHITCHAT_SYSTEM_PROMPT, LLMError, OpenAICompatibleLLM, build_user_prompt
 from .schemas import (
     AnswerRequest,
     AnswerResponse,
+    ChitChatRequest,
+    ChitChatResponse,
     Citation,
     HealthResponse,
     RetrieveRequest,
@@ -70,14 +73,15 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         store: Neo4jStore | None = None
+        app.state.llm = llm or OpenAICompatibleLLM(config.llm)
         if retriever is None:
             store = Neo4jStore(config.graph)
             app.state.store = store
-            app.state.retriever = GraphRAGRetriever(store, config.graph)
+            fallback = GraphRAGRetriever(store, config.graph)
+            app.state.retriever = GenerativeGraphRAGRetriever(fallback, app.state.llm)
         else:
             app.state.retriever = retriever
             app.state.store = getattr(retriever, "store", None)
-        app.state.llm = llm or OpenAICompatibleLLM(config.llm)
         try:
             yield
         finally:
@@ -163,6 +167,30 @@ def create_app(
             entities=result.entities,
             facts=result.facts,
             context=result.context if payload.include_context else None,
+        )
+
+    @app.post(
+        "/chat",
+        response_model=ChitChatResponse,
+        dependencies=[Depends(_require_internal_token)],
+    )
+    def chitchat(payload: ChitChatRequest, request: Request) -> ChitChatResponse:
+        llm_client = getattr(request.app.state, "llm", None)
+        if bool(getattr(llm_client, "configured", False)):
+            try:
+                answer_text = llm_client.complete(
+                    f"用户说：{payload.message}",
+                    system_prompt=CHITCHAT_SYSTEM_PROMPT,
+                    max_tokens=240,
+                )
+                return ChitChatResponse(answer=answer_text, mode="llm")
+            except LLMError:
+                logger.warning("LLM chitchat failed; returning safe fallback")
+            except Exception:  # noqa: BLE001
+                logger.exception("Unexpected chitchat error; returning safe fallback")
+        return ChitChatResponse(
+            answer="我在呢。你可以随便聊聊，也可以让我帮你查订单、物流或商品政策。",
+            mode="fallback",
         )
 
     return app

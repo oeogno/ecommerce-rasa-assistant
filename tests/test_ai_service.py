@@ -63,8 +63,10 @@ class _FakeLLM:
     def complete(self, user_prompt: str, **kwargs: Any) -> str:
         if self.fail:
             raise LLMError("simulated failure")
-        assert "七天无理由退货" in user_prompt
-        return "签收后 7 天内且商品完好，可以申请无理由退货。[1]"
+        if "检索上下文" in user_prompt:
+            assert "七天无理由退货" in user_prompt
+            return "签收后 7 天内且商品完好，可以申请无理由退货。[1]"
+        return "很高兴听到这个，我在这里陪你聊。"
 
     def close(self) -> None:
         self.closed = True
@@ -163,3 +165,29 @@ def test_blank_query_is_rejected() -> None:
             headers={"X-Internal-Token": TOKEN},
         )
     assert response.status_code == 422
+
+
+def test_chitchat_requires_token_and_uses_safe_llm_path() -> None:
+    with _client() as client:
+        unauthorized = client.post("/chat", json={"message": "你好"})
+        response = client.post(
+            "/chat",
+            json={"message": "今天心情不错"},
+            headers={"X-Internal-Token": TOKEN},
+        )
+    assert unauthorized.status_code == 401
+    assert response.status_code == 200
+    assert response.json()["mode"] == "llm"
+    assert "陪你聊" in response.json()["answer"]
+
+
+def test_chitchat_falls_back_when_llm_fails() -> None:
+    with _client(_FakeLLM(fail=True)) as client:
+        response = client.post(
+            "/chat",
+            json={"message": "你好"},
+            headers={"X-Internal-Token": TOKEN},
+        )
+    assert response.status_code == 200
+    assert response.json()["mode"] == "fallback"
+    assert "我在呢" in response.json()["answer"]

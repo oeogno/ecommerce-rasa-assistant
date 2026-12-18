@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from services.graphrag.knowledge import load_knowledge, parse_front_matter
+from services.graphrag.knowledge import _split_text, load_knowledge, parse_front_matter
 from services.graphrag.retriever import (
     GraphRAGRetriever,
     _char_ngrams,
@@ -45,6 +45,14 @@ def test_lexical_score_prefers_relevant_text() -> None:
         "七天无理由退货", irrelevant
     )
     assert "退货" in _char_ngrams("七天无理由退货")
+
+
+def test_split_long_text_always_advances_and_reaches_the_end() -> None:
+    text = "退货政策说明。" * 200
+    pieces = _split_text(text, max_chars=100, overlap=10)
+    assert len(pieces) > 1
+    assert all(0 < len(piece) <= 100 for piece in pieces)
+    assert pieces[-1].endswith("退货政策说明。")
 
 
 class _FakeStore:

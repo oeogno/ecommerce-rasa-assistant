@@ -12,6 +12,13 @@ ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env", override=False)
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
 @dataclass(frozen=True)
 class Settings:
     """Configuration shared by graph ingestion and retrieval."""
@@ -27,6 +34,7 @@ class Settings:
     embedding_model: str
     embedding_dim: int
     embedding_device: str
+    llm_cypher_enabled: bool
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -44,4 +52,5 @@ class Settings:
             embedding_model=os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-zh-v1.5"),
             embedding_dim=int(os.getenv("EMBEDDING_DIM", "512")),
             embedding_device=os.getenv("EMBEDDING_DEVICE", "cpu"),
+            llm_cypher_enabled=_env_bool("GRAPH_LLM_CYPHER_ENABLED", True),
         )

@@ -94,7 +94,12 @@ def _iter_sections(body: str) -> Iterable[tuple[str, str]]:
 
 
 def _split_text(text: str, max_chars: int = MAX_CHARS, overlap: int = OVERLAP_CHARS) -> list[str]:
-    """Split long Chinese text on punctuation, with a small overlap."""
+    """Split long Chinese text on punctuation, with bounded overlap."""
+    if max_chars < 1:
+        raise ValueError("max_chars must be positive")
+    if overlap < 0 or overlap >= max_chars:
+        raise ValueError("overlap must satisfy 0 <= overlap < max_chars")
+
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     if not text:
         return []
@@ -115,6 +120,10 @@ def _split_text(text: str, max_chars: int = MAX_CHARS, overlap: int = OVERLAP_CH
             pieces.append(piece)
         if end >= len(text):
             break
+        # Always move beyond the current start, even when punctuation forced a
+        # short chunk. The overlap preserves cross-chunk retrieval context.
+        start = max(end - overlap, start + 1)
+    return pieces
 def build_chunks(document: KnowledgeDocument) -> list[KnowledgeChunk]:
     chunks: list[KnowledgeChunk] = []
     index = 0

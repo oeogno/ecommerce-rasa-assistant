@@ -86,3 +86,20 @@ class HealthResponse(BaseModel):
     service: str = "ai-service"
     neo4j: str
     llm_configured: bool
+
+
+class ChitChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=1000)
+
+    @field_validator("message")
+    @classmethod
+    def message_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("message must not be blank")
+        return value
+
+
+class ChitChatResponse(BaseModel):
+    answer: str
+    mode: Literal["llm", "fallback"]
