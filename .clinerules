@@ -15,6 +15,7 @@
 
 ## 配置与安全
 - 只维护 `.env.example`，不要提交或打印 `.env` 中的真实 Key、密码、License、内部令牌。
+- LLM 默认模型为 `deepseek-flash`（DeepSeek-V4.1-Flash），备选 `deepseek-v4-pro`；`deepseek-chat`、`deepseek-v4-flash` 已是旧别名，不要在新配置中使用。
 - AI Service 的 `/retrieve`、`/answer`、`/chat` 都需要 `X-Internal-Token`；浏览器只通过 Web BFF 访问，不得把内部令牌下发到前端。
 - 开发启动脚本默认绑定 `127.0.0.1`（`scripts/rasa.ps1` 运行 `run` 时自动补 `-i 127.0.0.1`），不要擅自改为对外监听。
 - 项目仍是演示系统：不假称已完成统一登录、HTTPS、限流、审计或生产级授权。

@@ -38,7 +38,10 @@ payload = {
         {"role": "user", "content": "ping"},
     ],
     "temperature": 0,
-    "max_tokens": 8,
+    "max_tokens": 32,
+    # DeepSeek V4.1 Flash 默认开启思考模式，思考 token 也占用 max_tokens，
+    # 连通性检查关闭思考模式以拿到可见回复。
+    "thinking": {"type": "disabled"},
 }
 
 print(f"POST {url} (model={model})", flush=True)

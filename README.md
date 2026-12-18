@@ -19,7 +19,7 @@ Rasa Pro CALM + GraphRAG/Neo4j + DeepSeek + MySQL 的电商智能客服项目，
 ## 技术栈
 
 - Rasa Pro 3.21.x（CALM、Flows、NLG Rephraser）
-- DeepSeek OpenAI 兼容 API
+- DeepSeek OpenAI 兼容 API（默认 `deepseek-flash`，即 DeepSeek-V4.1-Flash；可选 `deepseek-v4-pro`）
 - Neo4j 5.26 + BGE-small-zh-v1.5
 - MySQL 8 + SQLite Tracker Store
 - FastAPI + 原生 HTML/CSS/JS

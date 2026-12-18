@@ -191,3 +191,54 @@ def test_chitchat_falls_back_when_llm_fails() -> None:
     assert response.status_code == 200
     assert response.json()["mode"] == "fallback"
     assert "我在呢" in response.json()["answer"]
+
+
+class _RecordingResponse:
+    status_code = 200
+
+    def __init__(self) -> None:
+        self.payload: dict[str, Any] = {}
+
+    def raise_for_status(self) -> None:
+        return None
+
+    def json(self) -> dict[str, Any]:
+        return {"choices": [{"message": {"content": "OK"}}]}
+
+
+class _RecordingClient:
+    def __init__(self) -> None:
+        self.calls: list[dict[str, Any]] = []
+        self.response = _RecordingResponse()
+
+    def post(self, url: str, *, headers: Any = None, json: Any = None) -> _RecordingResponse:
+        self.calls.append({"url": url, "headers": headers, "json": json})
+        return self.response
+
+
+def _llm(thinking: str = "") -> tuple[Any, _RecordingClient]:
+    from services.ai_service.llm import OpenAICompatibleLLM
+
+    client = _RecordingClient()
+    settings = LLMSettings(
+        api_base="http://localhost:9999/v1",
+        api_key="test-key",
+        model="deepseek-flash",
+        temperature=0.0,
+        timeout=5.0,
+        thinking=thinking,
+    )
+    return OpenAICompatibleLLM(settings, client=client), client
+
+
+def test_llm_omits_thinking_parameter_by_default() -> None:
+    llm, client = _llm()
+    assert llm.complete("ping") == "OK"
+    assert "thinking" not in client.calls[0]["json"]
+
+
+def test_llm_sends_thinking_parameter_when_configured() -> None:
+    llm, client = _llm(thinking="disabled")
+    assert llm.complete("ping") == "OK"
+    assert client.calls[0]["json"]["thinking"] == {"type": "disabled"}
+    assert client.calls[0]["json"]["model"] == "deepseek-flash"

@@ -23,6 +23,7 @@ class LLMSettings:
     model: str
     temperature: float
     timeout: float
+    thinking: str = ""
 
     @property
     def configured(self) -> bool:
@@ -36,6 +37,7 @@ class LLMSettings:
             model=os.getenv("LLM_MODEL", ""),
             temperature=float(os.getenv("LLM_TEMPERATURE", "0") or 0),
             timeout=float(os.getenv("LLM_TIMEOUT", "30") or 30),
+            thinking=os.getenv("LLM_THINKING", "").strip().lower(),
         )
 
 

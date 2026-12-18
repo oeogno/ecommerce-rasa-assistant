@@ -79,6 +79,8 @@ class OpenAICompatibleLLM:
             "temperature": self.settings.temperature,
             "max_tokens": max_tokens,
         }
+        if self.settings.thinking in {"enabled", "disabled"}:
+            payload["thinking"] = {"type": self.settings.thinking}
         try:
             response = self._get_client().post(
                 f"{self.settings.api_base}/chat/completions",

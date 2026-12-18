@@ -19,6 +19,8 @@
 - `LLM_API_HEALTH_CHECK=true`：生产环境启用 Rasa LLM 健康检查。
 - `INTERNAL_API_TOKEN`：Rasa 调用 AI Service 的内部凭证，不得提交真实值。
 - `BFF_REQUEST_TIMEOUT`：BFF 调用 Rasa 的超时时间。
+- `LLM_MODEL`：默认 `deepseek-flash`（DeepSeek-V4.1-Flash）；旧名 `deepseek-chat`、`deepseek-v4-flash` 仅作兼容别名。
+- `LLM_THINKING`：可选 `enabled` / `disabled`，控制 DeepSeek 思考模式；不填则用 API 默认（思考开启，`temperature` 不生效）。
 
 ## 生产前必须完成
 
