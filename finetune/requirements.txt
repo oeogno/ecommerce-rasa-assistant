@@ -1,0 +1,8 @@
+unsloth
+transformers>=4.51
+trl>=0.19
+peft>=0.14
+datasets>=2.19
+accelerate>=1.0
+bitsandbytes; platform_system == "Linux"
+vllm; platform_system == "Linux"

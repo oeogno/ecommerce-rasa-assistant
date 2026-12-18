@@ -1,0 +1,2 @@
+{"metadata":{"source":"synthetic_format_example","reviewed":false},"instruction":"查询订单 1234567890 的状态","input":"","output":"start flow(\"query_order\")"}
+{"metadata":{"source":"synthetic_format_example","reviewed":false},"messages":[{"role":"user","content":"发票怎么开？"},{"role":"assistant","content":"start flow(\"query_invoice\")"}]}
