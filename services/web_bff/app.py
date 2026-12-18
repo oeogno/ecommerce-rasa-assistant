@@ -122,6 +122,8 @@ def create_app(
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "same-origin")
+        # Always revalidate so updated static assets are picked up immediately.
+        response.headers.setdefault("Cache-Control", "no-cache")
         return response
 
     def _health(request: Request) -> HealthResponse:
