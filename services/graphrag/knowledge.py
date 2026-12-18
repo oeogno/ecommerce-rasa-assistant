@@ -76,7 +76,7 @@ def _iter_sections(body: str) -> Iterable[tuple[str, str]]:
 
     for line in body.splitlines():
         if line.startswith("## "):
-            if found_heading:
+            if found_heading or lines:
                 item = flush()
                 if item:
                     yield item

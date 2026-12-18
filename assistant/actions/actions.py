@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 from rasa_sdk import Action, Tracker
@@ -59,8 +60,8 @@ ORDER_DETAIL_SQL = """
 
 
 def _normalize_order_no(value: Any) -> str:
-    """Remove spaces and separators that users often type around order numbers."""
-    return "".join(ch for ch in str(value or "").strip() if ch.isalnum())
+    """Keep only digits so labels like ``订单号`` never leak into the lookup."""
+    return re.sub(r"[^0-9]", "", str(value or "").strip())
 
 
 def _format_amount(value: Any) -> str:
