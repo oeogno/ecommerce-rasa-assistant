@@ -15,6 +15,7 @@ Rasa Pro CALM + GraphRAG/Neo4j + DeepSeek + MySQL 的电商智能客服项目，
 - 默认知识搜索回退到 GraphRAG；闲聊使用独立安全提示词。
 - Rasa Contextual Response Rephraser 中文上下文重述。
 - FastAPI BFF、内部令牌鉴权、健康检查和统一错误映射。
+- 浏览器聊天页侧边栏历史对话：新建对话自动归档，可一键切换或删除，本地持久化。
 
 ## 技术栈
 

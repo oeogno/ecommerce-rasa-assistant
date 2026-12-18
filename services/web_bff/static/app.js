@@ -2,6 +2,7 @@
   "use strict";
 
   const SESSION_KEY = "ecommerce-cs-session";
+  const SESSIONS_KEY = "ecommerce-cs-sessions";
   const SESSION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$/;
   const MAX_INPUT_HEIGHT = 160;
 
@@ -17,6 +18,8 @@
     status: document.getElementById("service-status"),
     statusText: document.getElementById("status-text"),
     toast: document.getElementById("toast"),
+    historyList: document.getElementById("history-list"),
+    historyEmpty: document.getElementById("history-empty"),
   };
 
   let sessionId = loadSession();
@@ -50,6 +53,58 @@
     const id = createSessionId();
     saveSession(id);
     return id;
+  }
+
+  function loadSessions() {
+    try {
+      const raw = window.localStorage.getItem(SESSIONS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed
+        : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveSessions(sessions) {
+    try {
+      window.localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+    } catch (_) {
+      // Private browsing may reject localStorage; history stays in memory only.
+    }
+  }
+
+  function formatTime(timestamp) {
+    try {
+      const date = new Date(timestamp || Date.now());
+      const now = new Date();
+      const hm = `${String(date.getHours()).padStart(2, "0")}:${String(
+        date.getMinutes()
+      ).padStart(2, "0")}`;
+      return date.toDateString() === now.toDateString()
+        ? hm
+        : `${date.getMonth() + 1}/${date.getDate()} ${hm}`;
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function pushMessage(record) {
+    const sessions = loadSessions();
+    const current = sessions[sessionId] || {
+      title: "",
+      updatedAt: Date.now(),
+      messages: [],
+    };
+    if (!current.title && record.role === "user" && record.text) {
+      current.title = record.text.slice(0, 24);
+    }
+    current.messages.push(record);
+    current.updatedAt = Date.now();
+    sessions[sessionId] = current;
+    saveSessions(sessions);
+    renderHistory();
   }
 
   function scrollToBottom(force = false) {
@@ -105,7 +160,7 @@
     )}px`;
   }
 
-  function appendUser(text) {
+  function appendUser(text, persist = true) {
     const row = document.createElement("div");
     row.className = "message message--user";
 
@@ -119,9 +174,13 @@
 
     els.messages.append(row);
     scrollToBottom(true);
+
+    if (persist) {
+      pushMessage({ role: "user", text });
+    }
   }
 
-  function appendBot(text, buttons = [], image = null, isError = false) {
+  function appendBot(text, buttons = [], image = null, isError = false, persist = true) {
     if (!text && !buttons.length && !image) {
       return;
     }
@@ -171,6 +230,10 @@
     row.append(avatar, bubble);
     els.messages.append(row);
     scrollToBottom(true);
+
+    if (persist) {
+      pushMessage({ role: "bot", text, buttons, image, isError });
+    }
   }
 
   function renderBotMessages(messages) {
@@ -336,6 +399,111 @@
     }
   }
 
+  function renderHistory() {
+    const sessions = loadSessions();
+    const items = Object.keys(sessions)
+      .map((id) => ({ id, ...sessions[id] }))
+      .filter((item) => Array.isArray(item.messages) && item.messages.length)
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+    els.historyList.replaceChildren();
+    els.historyEmpty.hidden = items.length > 0;
+
+    for (const item of items) {
+      const li = document.createElement("li");
+      li.className =
+        "history-item" + (item.id === sessionId ? " is-active" : "");
+
+      const main = document.createElement("button");
+      main.type = "button";
+      main.className = "history-item__main";
+      main.title = item.title || "新对话";
+
+      const title = document.createElement("span");
+      title.className = "history-item__title";
+      title.textContent = item.title || "新对话";
+
+      const meta = document.createElement("span");
+      meta.className = "history-item__meta";
+      meta.textContent = formatTime(item.updatedAt);
+
+      main.append(title, meta);
+      main.addEventListener("click", () => switchSession(item.id));
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "history-item__delete";
+      remove.textContent = "×";
+      remove.title = "删除该对话";
+      remove.setAttribute("aria-label", "删除该对话");
+      remove.addEventListener("click", (event) => {
+        event.stopPropagation();
+        deleteSession(item.id);
+      });
+
+      li.append(main, remove);
+      els.historyList.append(li);
+    }
+  }
+
+  function switchSession(id) {
+    if (busy) {
+      return;
+    }
+    sessionId = id;
+    saveSession(sessionId);
+    els.messages.replaceChildren();
+    const sessions = loadSessions();
+    const session = sessions[id];
+    els.welcome.hidden = !!(session && session.messages && session.messages.length);
+    if (session && Array.isArray(session.messages)) {
+      for (const record of session.messages) {
+        if (record.role === "user") {
+          appendUser(record.text || "", false);
+        } else {
+          appendBot(
+            record.text || "",
+            record.buttons || [],
+            record.image || null,
+            record.isError === true,
+            false
+          );
+        }
+      }
+    }
+    scrollToBottom(true);
+    renderHistory();
+    els.input.focus();
+  }
+
+  function deleteSession(id) {
+    const sessions = loadSessions();
+    delete sessions[id];
+    saveSessions(sessions);
+
+    if (id === sessionId) {
+      const remaining = Object.keys(sessions)
+        .filter(
+          (key) =>
+            sessions[key] &&
+            sessions[key].messages &&
+            sessions[key].messages.length
+        )
+        .sort(
+          (a, b) => (sessions[b].updatedAt || 0) - (sessions[a].updatedAt || 0)
+        );
+      if (remaining.length) {
+        switchSession(remaining[0]);
+        return;
+      }
+      sessionId = createSessionId();
+      saveSession(sessionId);
+      els.messages.replaceChildren();
+      els.welcome.hidden = false;
+    }
+    renderHistory();
+  }
+
   function startNewChat() {
     if (busy) {
       return;
@@ -347,6 +515,7 @@
     els.input.value = "";
     resizeInput();
     els.scroll.scrollTo({ top: 0, behavior: "smooth" });
+    renderHistory();
     showToast("已开始新对话");
     els.input.focus();
   }
@@ -400,6 +569,7 @@
     });
 
     resizeInput();
+    renderHistory();
     checkHealth();
     window.setInterval(checkHealth, 30000);
     els.input.focus();
