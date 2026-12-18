@@ -1,0 +1,12 @@
+flows:
+  pattern_search:
+    description: 无法匹配具体业务流时，使用项目 GraphRAG 知识库回答信息型问题
+    name: pattern search
+    steps:
+      - action: action_search_knowledge
+
+  pattern_chitchat:
+    description: 处理问候、情绪表达和日常闲聊，不打断当前业务流程
+    name: pattern chitchat
+    steps:
+      - action: action_safe_chit_chat

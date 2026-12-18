@@ -2,3 +2,4 @@ version: "3.1"
 
 actions:
   - action_search_knowledge
+  - action_safe_chit_chat

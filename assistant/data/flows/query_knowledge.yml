@@ -1,6 +1,6 @@
 flows:
   query_knowledge:
-    description: 咨询支付、发票、配送、售后、会员权益、商品使用、常见问题等知识库政策
+    description: 咨询电商平台规则与知识，包括支付方式、电子发票开具/补开/红冲、配送时效、售后服务、会员权益、商品使用保养、保修政策和常见问题
     name: 知识库问答
     steps:
       - action: action_search_knowledge

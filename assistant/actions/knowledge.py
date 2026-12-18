@@ -10,6 +10,8 @@ import httpx
 from rasa_sdk import Action, Tracker
 from rasa_sdk.executor import CollectingDispatcher
 
+from .chat import is_casual_smalltalk, request_chitchat
+
 logger = logging.getLogger(__name__)
 
 
@@ -28,6 +30,10 @@ class ActionSearchKnowledge(Action):
         query = str((tracker.latest_message or {}).get("text") or "").strip()
         if not query:
             dispatcher.utter_message(text="请告诉我你想咨询的政策或订单问题。")
+            return []
+
+        if is_casual_smalltalk(query):
+            dispatcher.utter_message(text=request_chitchat(query))
             return []
 
         service_url = os.getenv("AI_SERVICE_URL", "http://127.0.0.1:8001").rstrip("/")

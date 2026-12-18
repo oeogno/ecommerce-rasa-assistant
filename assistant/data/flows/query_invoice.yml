@@ -1,0 +1,6 @@
+flows:
+  query_invoice:
+    description: 咨询电子发票怎么开、开票抬头、税号、补开、下载、红冲和重开
+    name: 发票咨询
+    steps:
+      - action: action_search_knowledge

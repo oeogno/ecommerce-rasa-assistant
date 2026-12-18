@@ -1,0 +1,6 @@
+flows:
+  casual_chat:
+    description: 非业务日常闲聊、问候、感谢、道别和情绪表达；例如你好、今天心情不错、随便聊聊、周末去哪玩。不要用于订单、商品或政策问题
+    name: 日常闲聊
+    steps:
+      - action: action_safe_chit_chat

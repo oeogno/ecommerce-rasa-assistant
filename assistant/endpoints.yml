@@ -6,6 +6,14 @@ tracker_store:
   dialect: sqlite
   db: ../data/rasa_tracker.db
 
+nlg:
+  type: rephrase
+  llm:
+    model_group: deepseek
+  rephrase_all: false
+  summarize_history: false
+  max_historical_turns: 5
+
 model_groups:
   - id: deepseek
     models:

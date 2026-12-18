@@ -1,0 +1,6 @@
+flows:
+  product_advice:
+    description: 商品搜索、比较和推荐，咨询商品价格、参数、功能、库存、保修、使用方法；例如推荐降噪耳机或询问 AirPods 保修
+    name: 商品咨询与推荐
+    steps:
+      - action: action_search_knowledge
