@@ -11,4 +11,13 @@ if ($env:LLM_API_BASE -and -not $env:OPENAI_API_BASE) {
     $env:OPENAI_API_BASE = $env:LLM_API_BASE
 }
 
-& (Join-Path $root '.venv-rasa\Scripts\rasa.exe') @args
+$rasaArgs = @($args)
+if (
+    $rasaArgs.Count -gt 0 -and $rasaArgs[0] -eq 'run' -and
+    -not ($rasaArgs -contains '-i' -or $rasaArgs -contains '--interface')
+) {
+    # Do not expose an unauthenticated development API to the whole LAN.
+    $rasaArgs += @('-i', '127.0.0.1')
+}
+
+& (Join-Path $root '.venv-rasa\Scripts\rasa.exe') @rasaArgs

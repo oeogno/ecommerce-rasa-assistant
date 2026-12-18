@@ -25,6 +25,9 @@ data/neo4j/
 *.log
 *.pid
 
+# Tooling runtime data
+.github/modernize/
+
 # IDE / OS
 .idea/
 .vscode/
