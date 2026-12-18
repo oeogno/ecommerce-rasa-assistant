@@ -1,0 +1,40 @@
+# 电商智能客服（ecommerce-rasa-assistant）Cline 项目规则
+
+## 项目概览
+- Rasa Pro 3.21.4 CALM + FastAPI AI Service（GraphRAG / Neo4j + BGE + DeepSeek）+ FastAPI Web BFF + MySQL 8，前端为原生 HTML/CSS/JS。
+- 目录：`assistant/`（flows、domain、actions）、`services/`（ai_service、graphrag、web_bff）、`db/`、`knowledge/`、`scripts/`、`tests/`、`docs/`、`finetune/`。
+- 链路：浏览器 → Web BFF(8080) → Rasa(5005) → 自定义 Action → MySQL；Rasa → AI Service(8001) → Neo4j + BGE + DeepSeek。
+
+## 环境与命令（Windows PowerShell，项目根目录执行）
+- 两个独立虚拟环境，不要混装依赖：`.venv-rasa`（`requirements-rasa.txt`）与 `.venv-services`（`requirements-services.txt`）。
+- 服务端测试：`.\.venv-services\Scripts\python.exe -m pytest -q`
+- Rasa 动作测试：在 `assistant` 目录执行 `..\.venv-rasa\Scripts\python.exe -m unittest discover -s tests -v`（`.venv-rasa` 未安装 pytest）。
+- Rasa 配置检查：`Set-Location assistant; ..\scripts\rasa.ps1 train --dry-run --force`（返回码 8 表示检测到需要重新训练，仍须检查日志）。
+- 真实 HTTP E2E（需 MySQL、Neo4j、AI Service、Rasa、Web BFF 全部启动）：`.\.venv-services\Scripts\python.exe scripts\e2e_chat.py`；写测试加 `--include-writes`，禁止对真实业务库运行。
+- 改动后至少运行 pytest（服务端）与 unittest（Rasa 动作）两组测试，再提交。
+
+## 配置与安全
+- 只维护 `.env.example`，不要提交或打印 `.env` 中的真实 Key、密码、License、内部令牌。
+- AI Service 的 `/retrieve`、`/answer`、`/chat` 都需要 `X-Internal-Token`；浏览器只通过 Web BFF 访问，不得把内部令牌下发到前端。
+- 开发启动脚本默认绑定 `127.0.0.1`（`scripts/rasa.ps1` 运行 `run` 时自动补 `-i 127.0.0.1`），不要擅自改为对外监听。
+- 项目仍是演示系统：不假称已完成统一登录、HTTPS、限流、审计或生产级授权。
+
+## 代码约定
+- Python 3.12；文件开头 `from __future__ import annotations`，使用类型注解和 `X | None` 写法。
+- 用户可见回复统一中文；金额、订单号、运单号、工单号等业务事实由自定义动作确定性拼装，不交给 LLM 改写。
+- 业务校验失败抛 `assistant/actions/db.py` 的 `BusinessRuleError`（中文提示）；未知异常 `logger.exception` 后返回通用降级文案。
+- 写操作必须在事务中完成：订单行锁 `SELECT ... FOR UPDATE`、校验订单状态与手机号、写入 `order_status_history`，异常时回滚。
+- GraphRAG：LLM 生成的 Cypher 必须经过 `services/graphrag/cypher.py` 静态校验（仅只读、单语句、最多 25 行）、Neo4j `EXPLAIN` 和只读事务；失败自动校正一次，仍失败回退确定性混合检索。开关为 `GRAPH_LLM_CYPHER_ENABLED`（默认 `true`）。
+- 新增 Rasa 流程：在 `assistant/data/flows/*.yml` 写 flow 与 description，在 `assistant/domain/*.yml` 注册 action/slots，动作在 `assistant/actions/` 实现并在 `actions/__init__.py` 导出。
+- HTTP 调用使用 `httpx` 并设置超时；配置通过 `dataclasses` + `from_env()` 读取（参考 `services/*/settings.py`）。
+- PowerShell 脚本统一放 `scripts/`，风格参考 `scripts/rasa.ps1`、`scripts/run_ai_service.ps1`；前端保持原生 HTML/CSS/JS，不引入构建工具。
+- 不虚构训练结果、指标或权重；`finetune/` 仅为模板，`examples.jsonl` 不是训练集。
+
+## 测试约定
+- 服务端测试在 `tests/`，使用 pytest；Rasa 动作测试在 `assistant/tests/`，使用 unittest 并 mock 数据库游标，禁止连接真实数据库。
+- 新增或修改行为都要补充对应测试并跑通；不要删除、跳过或放宽已有断言来让测试通过。
+
+## Git 约定
+- 提交信息采用 Conventional Commits（如 `feat(graphrag): ...`、`fix(assistant): ...`、`docs: ...`），英文 subject。
+- 不提交 `.env`、`.venv-*`、`assistant/.rasa/`、`assistant/models/`、`data/rasa_tracker.db`、`__pycache__/`、`.pytest_cache/`、`.github/modernize/`。
+- 推送前确认 `git status` 干净且测试通过；远程仓库为 `origin` → `main`。
