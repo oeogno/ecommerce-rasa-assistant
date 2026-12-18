@@ -1,19 +1,19 @@
 :root {
-  --bg: #f3f6f2;
+  --bg: #f5f8fb;
   --surface: #ffffff;
-  --surface-muted: #edf3ee;
-  --ink: #17251d;
-  --muted: #6c7c71;
-  --brand: #167a5b;
-  --brand-strong: #0d5f46;
-  --brand-soft: #e2f3eb;
-  --amber: #a9660a;
-  --border: rgba(23, 37, 29, 0.1);
-  --shadow: 0 28px 80px rgba(23, 37, 29, 0.13);
-  --radius-xl: 32px;
-  --radius-lg: 22px;
-  --radius-md: 16px;
-  --radius-sm: 11px;
+  --surface-muted: #eef3f8;
+  --ink: #1f2a37;
+  --muted: #6b7a8d;
+  --brand: #3b82f6;
+  --brand-strong: #2563eb;
+  --brand-soft: #eaf2fd;
+  --amber: #94a3b8;
+  --border: rgba(31, 42, 55, 0.08);
+  --shadow: 0 12px 32px rgba(31, 42, 55, 0.06);
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
   --font: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     system-ui, -apple-system, sans-serif;
 }
@@ -35,10 +35,7 @@ body {
   margin: 0;
   overflow: hidden;
   color: var(--ink);
-  background:
-    radial-gradient(circle at 12% 8%, rgba(22, 122, 91, 0.13), transparent 34%),
-    radial-gradient(circle at 88% 92%, rgba(240, 166, 74, 0.16), transparent 36%),
-    var(--bg);
+  background: var(--bg);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
 }
@@ -55,7 +52,7 @@ button {
 button:focus-visible,
 textarea:focus-visible,
 a:focus-visible {
-  outline: 3px solid rgba(22, 122, 91, 0.35);
+  outline: 3px solid rgba(59, 130, 246, 0.35);
   outline-offset: 3px;
 }
 
@@ -94,9 +91,8 @@ a:focus-visible {
   min-height: 0;
   padding: 18px 14px;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.68);
-  border-right: 1px solid rgba(23, 37, 29, 0.08);
-  backdrop-filter: blur(18px);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
 }
 
 .sidebar-head {
@@ -111,10 +107,10 @@ a:focus-visible {
   width: 100%;
   min-height: 42px;
   color: #fff;
-  background: linear-gradient(145deg, #1c9770, #0d5f46);
+  background: var(--brand);
   border: 0;
   border-radius: 13px;
-  box-shadow: 0 12px 24px rgba(13, 95, 70, 0.22);
+  box-shadow: none;
   font-size: 13.5px;
   font-weight: 650;
   transition:
@@ -128,7 +124,7 @@ a:focus-visible {
 }
 
 .new-chat-button:hover {
-  box-shadow: 0 16px 30px rgba(13, 95, 70, 0.28);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.18);
   transform: translateY(-1px);
 }
 
@@ -166,7 +162,7 @@ a:focus-visible {
 }
 
 .history-item:hover {
-  background: rgba(22, 122, 91, 0.07);
+  background: rgba(59, 130, 246, 0.08);
 }
 
 .history-item.is-active {
@@ -257,9 +253,9 @@ a:focus-visible {
   width: 46px;
   height: 46px;
   color: #fff;
-  background: linear-gradient(145deg, #1c9770, #0d5f46);
-  border-radius: 15px;
-  box-shadow: 0 12px 24px rgba(13, 95, 70, 0.25);
+  background: var(--brand);
+  border-radius: 13px;
+  box-shadow: none;
   place-items: center;
 }
 
@@ -297,25 +293,24 @@ a:focus-visible {
   min-height: 34px;
   padding: 0 13px;
   color: var(--muted);
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
   font-size: 12px;
   white-space: nowrap;
-  backdrop-filter: blur(10px);
 }
 
 .status-dot {
   width: 8px;
   height: 8px;
-  background: #c7a04a;
+  background: #94a3b8;
   border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(199, 160, 74, 0.16);
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.16);
 }
 
 .status--ok .status-dot {
-  background: #1c9a6d;
-  box-shadow: 0 0 0 3px rgba(28, 154, 109, 0.16);
+  background: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
 }
 
 .status--error .status-dot {
@@ -324,8 +319,8 @@ a:focus-visible {
 }
 
 .status--degraded .status-dot {
-  background: #d89422;
-  box-shadow: 0 0 0 3px rgba(216, 148, 34, 0.16);
+  background: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.16);
 }
 
 .button {
@@ -354,7 +349,7 @@ a:focus-visible {
 
 .button:hover {
   background: var(--brand-soft);
-  box-shadow: 0 8px 20px rgba(23, 37, 29, 0.08);
+  box-shadow: 0 4px 12px rgba(31, 42, 55, 0.08);
   transform: translateY(-1px);
 }
 
@@ -372,11 +367,10 @@ a:focus-visible {
   min-height: 0;
   margin: 0 auto 18px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(24px);
 }
 
 .chat-scroll {
@@ -386,7 +380,7 @@ a:focus-visible {
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-behavior: smooth;
-  scrollbar-color: rgba(22, 122, 91, 0.25) transparent;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
   scrollbar-width: thin;
 }
 
@@ -395,7 +389,7 @@ a:focus-visible {
 }
 
 .chat-scroll::-webkit-scrollbar-thumb {
-  background: rgba(22, 122, 91, 0.2);
+  background: rgba(100, 116, 139, 0.3);
   border: 2px solid transparent;
   border-radius: 99px;
   background-clip: content-box;
@@ -416,7 +410,7 @@ a:focus-visible {
   padding: 7px 13px;
   color: var(--brand-strong);
   background: var(--brand-soft);
-  border: 1px solid rgba(22, 122, 91, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.14);
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
@@ -426,9 +420,9 @@ a:focus-visible {
 .welcome-pulse {
   width: 7px;
   height: 7px;
-  background: #1c9a6d;
+  background: #3b82f6;
   border-radius: 50%;
-  box-shadow: 0 0 0 4px rgba(28, 154, 109, 0.13);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14);
 }
 
 .welcome h1 {
@@ -462,7 +456,7 @@ a:focus-visible {
   min-width: 0;
   padding: 14px;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   text-align: left;
@@ -473,8 +467,8 @@ a:focus-visible {
 }
 
 .suggestion:hover {
-  border-color: rgba(22, 122, 91, 0.3);
-  box-shadow: 0 12px 26px rgba(23, 37, 29, 0.08);
+  border-color: rgba(59, 130, 246, 0.35);
+  box-shadow: 0 6px 16px rgba(31, 42, 55, 0.07);
   transform: translateY(-2px);
 }
 
@@ -490,23 +484,23 @@ a:focus-visible {
 }
 
 .suggestion-icon--mint {
-  color: #0d6e50;
-  background: #def4ea;
+  color: #2563eb;
+  background: #eaf2fd;
 }
 
 .suggestion-icon--amber {
-  color: #91580a;
-  background: #fdf0d8;
+  color: #2563eb;
+  background: #eaf2fd;
 }
 
 .suggestion-icon--blue {
-  color: #225f91;
-  background: #e5f0fa;
+  color: #2563eb;
+  background: #eaf2fd;
 }
 
 .suggestion-icon--rose {
-  color: #97455f;
-  background: #fbe8ee;
+  color: #2563eb;
+  background: #eaf2fd;
 }
 
 .suggestion-copy {
@@ -539,7 +533,7 @@ a:focus-visible {
   color: var(--brand-strong);
   background: transparent;
   border: 0;
-  border-bottom: 1px dashed rgba(13, 95, 70, 0.4);
+  border-bottom: 1px dashed rgba(37, 99, 235, 0.4);
   font-size: inherit;
   font-weight: 600;
 }
@@ -579,17 +573,17 @@ a:focus-visible {
 
 .avatar--bot {
   color: #fff;
-  background: linear-gradient(145deg, #1c9770, #0d5f46);
-  box-shadow: 0 8px 18px rgba(13, 95, 70, 0.2);
+  background: var(--brand);
+  box-shadow: none;
 }
 
 .bubble {
   max-width: min(680px, 82%);
   padding: 13px 17px;
   background: var(--surface);
-  border: 1px solid rgba(23, 37, 29, 0.06);
+  border: 1px solid var(--border);
   border-radius: 6px var(--radius-lg) var(--radius-lg) var(--radius-lg);
-  box-shadow: 0 8px 24px rgba(23, 37, 29, 0.06);
+  box-shadow: 0 2px 8px rgba(31, 42, 55, 0.05);
   font-size: 14.5px;
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -597,10 +591,10 @@ a:focus-visible {
 
 .message--user .bubble {
   color: #fff;
-  background: linear-gradient(145deg, #1c8765, #116249);
+  background: var(--brand);
   border: 0;
   border-radius: var(--radius-lg) 6px var(--radius-lg) var(--radius-lg);
-  box-shadow: 0 12px 26px rgba(13, 95, 70, 0.2);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
 }
 
 .bubble-text {
@@ -632,7 +626,7 @@ a:focus-visible {
   padding: 7px 12px;
   color: var(--brand-strong);
   background: var(--brand-soft);
-  border: 1px solid rgba(22, 122, 91, 0.18);
+  border: 1px solid rgba(59, 130, 246, 0.2);
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 600;
@@ -642,7 +636,7 @@ a:focus-visible {
 }
 
 .quick-reply:hover {
-  background: #ccebdd;
+  background: #dbeafe;
   transform: translateY(-1px);
 }
 
@@ -657,15 +651,15 @@ a:focus-visible {
   min-height: 42px;
   padding: 0 16px;
   background: var(--surface);
-  border: 1px solid rgba(23, 37, 29, 0.06);
+  border: 1px solid var(--border);
   border-radius: 6px var(--radius-lg) var(--radius-lg) var(--radius-lg);
-  box-shadow: 0 8px 24px rgba(23, 37, 29, 0.06);
+  box-shadow: 0 2px 8px rgba(31, 42, 55, 0.05);
 }
 
 .typing-bubble span {
   width: 6px;
   height: 6px;
-  background: #8aa296;
+  background: #94a3b8;
   border-radius: 50%;
   animation: typing-bounce 1.2s infinite ease-in-out;
 }
@@ -680,7 +674,7 @@ a:focus-visible {
 
 .composer-wrap {
   padding: 10px 24px 17px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 38%);
+  background: transparent;
 }
 
 .composer {
@@ -689,17 +683,17 @@ a:focus-visible {
   gap: 10px;
   padding: 9px 9px 9px 17px;
   background: #fff;
-  border: 1px solid rgba(23, 37, 29, 0.12);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 14px 38px rgba(23, 37, 29, 0.09);
+  box-shadow: 0 2px 10px rgba(31, 42, 55, 0.06);
   transition:
     border-color 0.18s ease,
     box-shadow 0.18s ease;
 }
 
 .composer:focus-within {
-  border-color: rgba(22, 122, 91, 0.42);
-  box-shadow: 0 14px 38px rgba(22, 122, 91, 0.12);
+  border-color: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.12);
 }
 
 .composer textarea {
@@ -718,7 +712,7 @@ a:focus-visible {
 }
 
 .composer textarea::placeholder {
-  color: #9aa89f;
+  color: #9aa8b6;
 }
 
 .send-button {
@@ -727,10 +721,10 @@ a:focus-visible {
   width: 42px;
   height: 42px;
   color: #fff;
-  background: linear-gradient(145deg, #1c9770, #0d5f46);
+  background: var(--brand);
   border: 0;
   border-radius: 14px;
-  box-shadow: 0 10px 20px rgba(13, 95, 70, 0.22);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
   place-items: center;
   transition:
     transform 0.18s ease,
@@ -754,7 +748,7 @@ a:focus-visible {
 
 .composer-note {
   margin: 8px 4px 0;
-  color: #8a998f;
+  color: var(--muted);
   font-size: 11.5px;
   text-align: center;
 }
@@ -766,9 +760,9 @@ a:focus-visible {
   z-index: 20;
   padding: 10px 16px;
   color: #fff;
-  background: rgba(23, 37, 29, 0.9);
+  background: rgba(31, 42, 55, 0.92);
   border-radius: 999px;
-  box-shadow: 0 12px 30px rgba(23, 37, 29, 0.24);
+  box-shadow: 0 8px 20px rgba(31, 42, 55, 0.16);
   font-size: 12.5px;
   opacity: 0;
   pointer-events: none;
