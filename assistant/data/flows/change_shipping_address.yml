@@ -1,0 +1,12 @@
+flows:
+  change_shipping_address:
+    description: 修改尚未发货订单的收货地址，需要订单号、预留手机号和新地址进行核验
+    name: 修改收货地址
+    steps:
+      - collect: order_id
+        description: 需要修改收货地址的订单号
+      - collect: customer_phone
+        description: 下单时预留的 11 位手机号，用于身份核验
+      - collect: new_shipping_address
+        description: 用户希望改成的完整新收货地址
+      - action: action_update_shipping_address

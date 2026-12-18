@@ -1,0 +1,10 @@
+flows:
+  create_return_request:
+    description: 用户明确要求申请退货、创建退货售后工单；用于执行申请，不是单纯咨询退货政策
+    name: 申请退货
+    steps:
+      - collect: order_id
+        description: 要申请退货的 6～32 位纯数字订单号
+      - collect: return_reason
+        description: 用户的退货原因，例如不想要了、商品损坏或尺寸不合适
+      - action: action_create_return_request

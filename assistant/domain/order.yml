@@ -3,7 +3,29 @@ version: "3.1"
 actions:
   - action_query_order_status
   - action_query_logistics
+  - action_create_return_request
+  - action_update_shipping_address
 
 responses:
   utter_ask_order_id:
-    - text: "请提供订单号，我来帮你查询。"
+    - text: "请提供订单号，我来帮你处理。"
+  utter_ask_return_reason:
+    - text: "请告诉我退货原因，例如商品损坏、尺寸不合适或不想要了。"
+  utter_ask_customer_phone:
+    - text: "为了核验订单，请提供下单时预留的 11 位手机号。"
+  utter_ask_new_shipping_address:
+    - text: "请提供完整的新收货地址。"
+
+slots:
+  return_reason:
+    type: text
+    mappings:
+      - type: from_llm
+  customer_phone:
+    type: text
+    mappings:
+      - type: from_llm
+  new_shipping_address:
+    type: text
+    mappings:
+      - type: from_llm
